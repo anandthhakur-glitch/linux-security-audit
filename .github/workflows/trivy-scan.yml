@@ -1,0 +1,23 @@
+name: Trivy Container & Code Security Scan
+
+on: [push]
+
+jobs:
+  trivy-security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: कोड डाउनलोड करें (Checkout Code)
+        uses: actions/checkout@v4
+
+      - name: Docker इमेज बनाएं (Build Image)
+        run: docker build -t my-nodejs-app:latest .
+
+      - name: Trivy से Docker इमेज और कोड स्कैन करें
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'my-nodejs-app:latest'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'
